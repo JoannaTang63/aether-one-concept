@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AETHER ONE — responsive validation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1d2227;color:#e2e8ed;font:12px system-ui;height:100vh;overflow:hidden}header{height:48px;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid #374049}button{font:inherit;color:inherit;background:#2d353d;border:1px solid #57626e;border-radius:3px;padding:7px 12px;cursor:pointer}button[aria-pressed=true]{border-color:#95d5ee;color:#95d5ee}#stage{height:calc(100vh - 48px);position:relative;overflow:hidden}iframe{border:0;position:absolute;transform-origin:top left;background:#060809}#result{margin-left:auto;color:#a5b5c3}
+</style>
+</head>
+<body>
+<header><strong>VIEWPORT QA</strong><button data-size="1920,1080">1920 × 1080</button><button data-size="1440,900">1440 × 900</button><button data-size="1366,768">1366 × 768</button><button data-size="390,844">390 × 844</button><span id="result"></span></header>
+<div id="stage"><iframe title="AETHER ONE viewport preview" src="/" allow="fullscreen"></iframe></div>
+<script>
+const frame=document.querySelector('iframe');const stage=document.querySelector('#stage');const params=new URLSearchParams(location.search);const requested=params.get('size')?.split(',').map(Number);let size=requested?.length===2&&requested.every(Number.isFinite)?requested:[1440,900];const progress=Number(params.get('progress'));frame.src=Number.isFinite(progress)&&params.has('progress')?'/?qaProgress='+progress:'/';
+function layout(){const scale=Math.min((stage.clientWidth-24)/size[0],(stage.clientHeight-24)/size[1],1);frame.style.width=size[0]+'px';frame.style.height=size[1]+'px';frame.style.transform='scale('+scale+')';frame.style.left=(stage.clientWidth-size[0]*scale)/2+'px';frame.style.top=(stage.clientHeight-size[1]*scale)/2+'px';document.querySelector('#result').textContent=size.join(' × ')+' CSS px';document.querySelectorAll('[data-size]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.size===size.join(','))))}
+document.querySelectorAll('[data-size]').forEach(button=>button.addEventListener('click',()=>{size=button.dataset.size.split(',').map(Number);layout()}));new ResizeObserver(layout).observe(stage);layout();frame.addEventListener('load',()=>{if(!Number.isFinite(progress)||!params.has('progress'))return;const seek=()=>{const max=frame.contentDocument.documentElement.scrollHeight-frame.contentWindow.innerHeight;frame.contentWindow.scrollTo(0,max*Math.max(0,Math.min(1,progress)))};const started=Date.now();const waiting=setInterval(()=>{const doc=frame.contentDocument;if((doc?.querySelector('.experience.is-ready')&&doc.fonts.status==='loaded')||Date.now()-started>6000){clearInterval(waiting);setTimeout(seek,450)}},80)});setInterval(()=>{const c=frame.contentDocument?.querySelector('canvas');const d=c?.dataset;document.querySelector('#result').textContent=size.join(' × ')+' CSS px'+(d?.drawCalls?' | '+d.fps+' FPS · '+d.drawCalls+' calls · '+d.triangles+' tris · Q'+d.quality+' · CH'+frame.contentDocument?.querySelector('.experience')?.dataset.chapter:' | initializing');},500);
+</script>
+</body>
+</html>

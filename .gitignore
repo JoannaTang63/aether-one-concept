@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.tooling/
+.qoder/
+*.qoder.site
+.DS_Store
+*.log
