@@ -28,7 +28,7 @@ jobs:
           node-version: 24
           cache: npm
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --legacy-peer-deps
       - name: Build Vite site
         run: npm run build
       - name: Upload artifact
